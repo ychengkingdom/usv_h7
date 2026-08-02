@@ -1,0 +1,11 @@
+# 安全监控节点参数
+/**:
+  ros__parameters:
+    geofence_radius: 5000.0        # 圆形围栏半径 [m]
+    geofence_center_lat: 0.0       # 围栏中心纬度
+    geofence_center_lon: 0.0       # 围栏中心经度
+    comm_timeout_ms: 500.0         # 通信超时 [ms]
+    cpa_danger_threshold: 50.0     # CPA 危险距离 [m]
+    tcpa_danger_threshold: 60.0    # TCPA 危险时间 [s]
+    cpu_overload_threshold: 0.9    # CPU过载阈值
+    battery_low_threshold: 20.0    # 低电量阈值 [%]
