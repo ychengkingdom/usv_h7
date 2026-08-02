@@ -1,0 +1,107 @@
+# 场景: 开阔水域 — 对遇 (Head-on)
+# COLREGS Rule 14: 双方右转，左舷对左舷通过
+#
+# 场景配置格式遵循 usv_scenarios 规范
+
+scenario:
+  id: "head_on_001"
+  name: "开阔水域对遇"
+  description: >
+    两艘机动船在开阔水域对遇 (CPA=0)。
+    USV 航向 000° 北向, 目标船航向 180° 南向。
+    根据 COLREGS Rule 14, USV 应向右转向,
+    使目标船从 USV 左舷通过。
+
+  category: "02_会遇场景"
+  colregs_rule: 14
+  difficulty: "easy"          # easy | medium | hard
+  run_time: 300               # 最大运行时间 [s]
+
+  # ── 环境 ──
+  environment:
+    world_file: "open_water_head_on.sdf"
+    sea_state: 2               # 2级海况 (Hs=0.5m, Tp=4.0s)
+    wind:
+      speed: 5.0               # m/s
+      direction: 45.0          # deg (0=North, CW)
+    current:
+      speed: 1.0               # m/s
+      direction: 180.0         # deg (南向流)
+    visibility: 5000.0         # m (良好)
+
+  # ── USV H-7 ──
+  usv:
+    model_urdf: "h7_basic.urdf"
+    initial_pose:
+      x: 0.0                   # NED North
+      y: -200.0                # NED East
+      z: 0.0                   # 吃水
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0                 # 0° = 北向
+    initial_speed: 10.0        # m/s (~19.4 kn)
+    mission:
+      waypoints:
+        - [1000.0, 0.0, 20.0]  # N, E, speed(kn)
+    autonomy_level: "L3"       # L2 | L3 | L4
+    control_mode: "autonomous"
+
+  # ── 目标船 ──
+  targets:
+    - id: "cargo_vessel_01"
+      model_sdf: "target_vessels/container_ship_100m.sdf"
+      type: "containership"
+      length: 100.0            # m
+      width: 16.0              # m
+      draft: 6.0               # m
+      initial_pose:
+        x: 0.0
+        y: 300.0
+        z: 0.0
+        roll: 0.0
+        pitch: 0.0
+        yaw: 3.14159           # 180° = 南向 (正对遇)
+      movement:
+        mode: "waypoints"      # waypoints | constant_velocity | random_walk
+        speed: 6.17            # m/s (~12 kn)
+        waypoints:
+          - [0.0, -500.0, 12.0]  # 直行南下
+      ais:
+        mmsi: 412000001
+        vessel_name: "HAIYANG STAR"
+        vessel_type: 70         # AIS type: Cargo
+        nav_status: 0           # Under way
+
+  # ── 评估指标 ──
+  evaluation:
+    metrics:
+      - name: "collision_avoidance"
+        description: "任何时刻 CPA > 安全距离"
+      - name: "colregs_compliance"
+        description: "COLREGS Rule 14 合规 (右转)"
+      - name: "trajectory_tracking"
+        description: "避让后恢复原航线"
+      - name: "min_distance"
+        description: "记录最小会遇距离"
+
+    pass_criteria:
+      min_distance_to_target: 50.0        # m
+      colregs_14_compliant: true           # 必须右转
+      max_cross_track_error: 20.0          # m (避让期间允许偏航)
+      max_heading_overshoot: 0.785         # rad (45° 超调上限)
+
+    recording:
+      bag_topics:
+        - /usv/navigation/state
+        - /usv/perception/tracks
+        - /usv/perception/lidar/obstacles
+        - /usv/perception/radar/objects
+        - /usv/planning/trajectory
+        - /usv/control/rudder_cmd
+        - /usv/control/thruster_cmd
+        - /usv/mission/status
+        - /usv/safety/events
+
+      evaluation_window:
+        start_condition: "distance(USV, target) < 500.0"  # 目标进入500m开始评估
+        end_condition: "distance(USV, target) > 200.0"    # 目标远离200m结束评估

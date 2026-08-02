@@ -1,0 +1,28 @@
+# MPC 航向控制器 参数配置
+# 节点: usv_control_mpc_heading_node
+
+/**:
+  ros__parameters:
+    # Nomoto 船舶操纵性模型
+    nomoto_K: 0.5                 # 回转性指数 (越大回转越快)
+    nomoto_T: 0.8                 # 追随性指数 [s] (越小舵效越快)
+    nomoto_alpha: 0.01            # 高速非线性修正系数
+                                  # (α·r³ 项, 在 >30kn 时显著)
+
+    # MPC 求解器
+    mpc_horizon: 10               # 预测步数 N
+    mpc_dt: 0.1                   # 离散时间步长 [s]
+                                  # (预测时间窗 = N × dt = 1.0s)
+
+    # 代价函数权重
+    q_heading: 10.0               # 航向误差权重 (rad⁻²)
+    q_yaw_rate: 1.0               # 艏摇角速度权重 (rad⁻²·s²)
+    r_rudder: 0.5                 # 舵角惩罚权重 (rad⁻²)
+    r_rudder_rate: 0.1            # 舵速惩罚权重 (rad⁻²·s²)
+
+    # 执行器约束
+    max_rudder_angle: 0.5236      # 最大舵角 [rad] (= 30°)
+    max_rudder_rate: 0.2094       # 最大舵速 [rad/s] (= 12°/s)
+
+    # 控制回路
+    control_frequency: 20.0       # 控制频率 [Hz]

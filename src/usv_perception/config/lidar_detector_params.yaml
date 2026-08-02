@@ -1,0 +1,20 @@
+# LiDAR 水面障碍物检测 参数配置
+# 节点: usv_perception_lidar_detector_node
+
+/**:
+  ros__parameters:
+    # 水面滤除
+    water_level_offset: -0.4      # 水线相对LiDAR的垂直偏移 [m]
+    min_object_height: 0.3        # 被视为障碍物的最小高度 [m]
+                                  # (低于此值为波浪/飞溅噪声)
+
+    # 点云聚类
+    cluster_tolerance: 0.5        # DBSCAN 聚类距离容差 [m]
+    min_cluster_size: 10          # 最小聚类点数
+    max_cluster_size: 5000        # 最大聚类点数 (防止误检大片陆地)
+
+    # 检测约束
+    detection_range_max: 100.0    # 最大检测距离 [m]
+
+    # 可视化
+    publish_markers: true         # 是否发布 rviz2 marker

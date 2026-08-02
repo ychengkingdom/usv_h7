@@ -1,0 +1,9 @@
+# 获取系统状态
+# 服务: usv_system_health_monitor /get_system_status
+---
+SystemHealth health
+MissionStatus mission
+USVNavigationState navigation
+SafetyEvent[] active_safety_events   # 当前活跃的安全事件
+bool all_systems_go                  # 所有系统就绪
+string summary                       # 人类可读的状态摘要

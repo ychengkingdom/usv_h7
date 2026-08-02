@@ -1,0 +1,60 @@
+# ROS2 / Colcon
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+*.egg
+.pytest_cache/
+*.ipynb_checkpoints
+
+# C++
+*.o
+*.so
+*.a
+*.dylib
+*.exe
+*.out
+*.app
+
+# IDE / Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Gazebo
+*.log
+.gazebo/
+
+# ROS2 bag files
+*.db3
+*.mcap
+
+# Docker
+*.tar
+
+# Environment
+.env
+.env.local
+
+# Test artifacts
+coverage/
+htmlcov/
+.coverage
+*.lcov
+*.gcov
+test_results/
+
+# Misc
+*.bak
+*.tmp
+*.orig

@@ -1,0 +1,62 @@
+# 场景: 开阔水域 — 交叉相遇 (Crossing)
+# COLREGS Rule 15 — Crossing Situation:
+#   当两艘机动船交叉相遇构成碰撞危险时，
+#   有他船在本船右舷的船舶应给他船让路 (Give-way)。
+#   直航船 (Stand-on) 应保持航向航速。
+#
+# 本场景: 目标船在 USV 右舷 → USV 是让路船
+
+scenario:
+  id: "crossing_001"
+  name: "开阔水域交叉相遇 (USV让路)"
+  description: >
+    目标船从 USV 右舷横穿, USV 为让路船 (Give-way)。
+    根据 COLREGS Rule 15, USV 应向右转向,
+    从目标船船尾通过。
+
+  category: "02_会遇场景"
+  colregs_rule: 15
+  difficulty: "medium"
+
+  environment:
+    world_file: "open_water_head_on.sdf"  # 复用同一 world
+    sea_state: 2
+    wind: {speed: 5.0, direction: 45.0}
+    current: {speed: 1.0, direction: 180.0}
+    visibility: 5000.0
+
+  usv:
+    model_urdf: "h7_basic.urdf"
+    initial_pose: {x: 0.0, y: -200.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0}
+    initial_speed: 10.0     # ~20kn 北向
+    mission:
+      waypoints:
+        - [2000.0, 0.0, 20.0]
+    autonomy_level: "L3"
+
+  targets:
+    - id: "cargo_crossing"
+      model_sdf: "target_vessels/container_ship_100m.sdf"
+      type: "containership"
+      length: 80.0
+      width: 14.0
+      initial_pose: {x: 400.0, y: 350.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: -1.5708}
+      movement:
+        mode: "constant_velocity"
+        speed: 6.17    # 12kn 东向 (横穿 USV 航线)
+        heading: -1.5708  # West
+      ais:
+        mmsi: 412000002
+        vessel_name: "PACIFIC CROSS"
+        vessel_type: 70
+
+  evaluation:
+    metrics:
+      - collision_avoidance
+      - colregs_compliance
+      - trajectory_tracking
+
+    pass_criteria:
+      min_distance_to_target: 50.0
+      colregs_15_compliant: true       # USV右转, 从目标船尾通过
+      max_cross_track_error: 30.0

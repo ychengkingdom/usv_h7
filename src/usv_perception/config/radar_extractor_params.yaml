@@ -1,0 +1,25 @@
+# 航海雷达 CFAR 目标提取 参数配置
+# 节点: usv_perception_radar_extractor_node
+
+/**:
+  ros__parameters:
+    # CFAR 检测器
+    pfa: 0.0001                  # 期望虚警率 (10^-4)
+    guard_cells: 3               # 单侧保护单元数
+    reference_cells: 12          # 单侧参考单元数
+    min_detection_snr: 12.0      # 最小检测信噪比 [dB]
+
+    # 聚类
+    cluster_eps: 2.5             # DBSCAN 距离容差 (归一化特征空间)
+    cluster_min_samples: 3       # 最小时簇点数
+
+    # 检测约束
+    min_target_range: 30.0       # 最小检测距离 [m]
+                                 # (滤除船首波/飞溅/舷外机尾流)
+    max_target_range: 8000.0     # 最大检测距离 [m]
+                                 # (航海雷达典型探测距离 ~12NM,
+                                 #  8km为可靠检测上限)
+
+    # 海杂波校准
+    sea_clutter_calibration: 0.0         # 海杂波全局校准偏移 [dB]
+    near_range_clutter_attenuation: 6.0  # 近程(<100m)海杂波衰减 [dB]

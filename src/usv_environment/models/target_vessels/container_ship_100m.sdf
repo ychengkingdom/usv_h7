@@ -1,0 +1,147 @@
+<?xml version="1.0"?>
+<!--
+  目标船模型: 100米集装箱船 (简化)
+
+  用途: 仿真场景中的会遇目标
+  这不是高保真模型 — 仅用于算法验证,
+  使用 box/cylinder 近似几何, 降低 Gazebo 渲染负担。
+-->
+<sdf version="1.9">
+  <model name="container_ship_100m">
+
+    <!-- 主船体 (简化长方体) -->
+    <link name="hull">
+      <pose>0 0 3 0 0 0</pose>  <!-- 重心高于水面 -->
+
+      <inertial>
+        <mass>8000000</mass>  <!-- 8000 tons (light) -->
+        <inertia>
+          <ixx>1.5e7</ixx>
+          <iyy>5.0e8</iyy>
+          <izz>5.0e8</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <!-- 船体几何 -->
+      <visual name="hull_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>100 16 12</size>  <!-- L×B×H -->
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.3 0.35 1.0</ambient>
+          <diffuse>0.4 0.4 0.45 1.0</diffuse>
+          <specular>0.1 0.1 0.1 1.0</specular>
+        </material>
+      </visual>
+
+      <!-- 上层建筑 (驾驶台) -->
+      <visual name="superstructure_visual">
+        <pose>-25 0 8 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>20 12 6</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.9 0.9 0.9 1.0</ambient>
+          <diffuse>1.0 1.0 1.0 1.0</diffuse>
+        </material>
+      </visual>
+
+      <!-- 烟囱 -->
+      <visual name="funnel_visual">
+        <pose>-30 0 10 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>1.5</radius>
+            <length>8</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0.8 1.0</ambient>
+          <diffuse>0.2 0.2 0.8 1.0</diffuse>
+        </material>
+      </visual>
+
+      <!-- 碰撞几何 (简化为长方体) -->
+      <collision name="hull_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>100 16 12</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+
+    <!--
+      运动控制插件
+
+      使目标船按预设航点自主运动。
+      对于会遇场景, 目标船是"对手方",
+      其行为是预设的 (不参与避碰决策)。
+    -->
+    <plugin
+      name="target_vessel_mover"
+      filename="libTargetVesselMover.so">
+
+      <!-- 初始速度 -->
+      <initial_linear_velocity>0 6.17 0</initial_linear_velocity>  <!-- Y方向 = 南向 12kn -->
+
+      <!-- 运动模式: waypoints -->
+      <movement_mode>waypoints</movement_mode>
+
+      <!-- 航点 (可在 launch 中通过参数覆盖) -->
+      <waypoints>
+        <waypoint>
+          <pose>0 -500 0 0 0 0</pose>
+          <speed>6.17</speed>
+        </waypoint>
+      </waypoints>
+
+      <!-- 到达容差 -->
+      <waypoint_tolerance>20.0</waypoint_tolerance>  <!-- m -->
+
+      <!-- 是否在终点循环 -->
+      <loop_waypoints>false</loop_waypoints>
+    </plugin>
+
+    <!--
+      AIS 模拟器插件
+
+      仿真 AIS 报文广播, 供 USV 的 AIS 接收节点测试。
+    -->
+    <plugin
+      name="ais_simulator"
+      filename="libAISSimulator.so">
+      <mmsi>412000001</mmsi>
+      <vessel_name>HAIYANG STAR</vessel_name>
+      <vessel_type>70</vessel_type>  <!-- Cargo -->
+      <length>100</length>           <!-- dm → m internally -->
+      <width>16</width>
+      <draught>60</draught>          <!-- dm → 6.0m -->
+      <nav_status>0</nav_status>     <!-- Under way -->
+      <update_rate>0.1</update_rate> <!-- Hz (AIS 实际 ~0.1-0.5Hz) -->
+    </plugin>
+
+    <!--
+      Radar 反射器模拟
+
+      为雷达回波仿真提供 RCS (雷达截面积) 参考值。
+      100m 货船 RCS ≈ 1000-5000 m² (X-band)。
+    -->
+    <plugin
+      name="radar_reflector"
+      filename="libRadarReflector.so">
+      <rcs_mean>3000.0</rcs_mean>    <!-- m² -->
+      <rcs_fluctuation>500.0</rcs_fluctuation>  <!-- Swerling model std -->
+    </plugin>
+
+  </model>
+</sdf>

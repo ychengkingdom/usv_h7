@@ -1,0 +1,9 @@
+# 设置任务
+# 服务: usv_planning_global_planner /set_mission
+
+MissionWaypoint[] waypoints         # 航点列表
+
+bool check_feasibility              # 是否先检查可行性
+---
+bool success                        # 是否成功
+string message                      # 结果描述
