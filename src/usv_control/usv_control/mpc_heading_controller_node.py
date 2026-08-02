@@ -229,13 +229,13 @@ class UnconstrainedMPC:
         """
         求解无约束 MPC 问题
 
-        U* = -H^{-1} F x_0
+        U* = -H^{-1} F^T x_0
 
         Returns:
             U_opt: (N*nu,) 最优控制序列 [u_0, u_1, ..., u_{N-1}]
         """
-        # 解析解
-        U_opt = -np.linalg.solve(self.H, self.F @ x0)
+        # H U = -F^T x0 → U = -H^{-1} F^T x0
+        U_opt = -np.linalg.solve(self.H, self.F.T @ x0)
 
         return U_opt
 
@@ -259,8 +259,8 @@ class MPCTableGains:
     """
 
     def __init__(self, mpc: UnconstrainedMPC):
-        # K_full = -H^{-1} F,  shape (N*nu) × nx
-        K_full = -np.linalg.solve(mpc.H, mpc.F)
+        # K_full = -H^{-1} F^T,  shape (N*nu) × nx
+        K_full = -np.linalg.solve(mpc.H, mpc.F.T)
         # 只取第一个控制量的增益: shape nu × nx
         self.K_mpc = K_full[:mpc.nu, :]
 

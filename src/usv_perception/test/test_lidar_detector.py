@@ -21,7 +21,7 @@ import numpy as np
 from sensor_msgs.msg import PointCloud2, PointField
 
 # 将 usv_perception 加入 Python path
-sys.path.insert(0, 'usv_perception')
+sys.path.insert(0, 'src/usv_perception')
 
 from usv_perception.lidar_detector_node import LidarDetectorNode
 

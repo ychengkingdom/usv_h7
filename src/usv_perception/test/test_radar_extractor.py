@@ -17,7 +17,7 @@ import sys
 import pytest
 import numpy as np
 
-sys.path.insert(0, 'usv_perception')
+sys.path.insert(0, 'src/usv_perception')
 
 from usv_perception.radar_extractor_node import (
     CFARDetector,

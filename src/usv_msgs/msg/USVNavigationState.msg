@@ -23,8 +23,8 @@ float64 cog                         # 对地航向 [rad] (Course Over Ground, 0=
 float64 hdg                         # 艏向 [rad] (Heading)
 
 # 导航状态质量
-float64 position_covariance[9]      # 位置协方差矩阵 (3x3, row-major)
-float64 velocity_covariance[9]      # 速度协方差矩阵 (3x3)
+float64[9] position_covariance      # 位置协方差矩阵 (3x3, row-major)
+float64[9] velocity_covariance      # 速度协方差矩阵 (3x3)
 
 # GNSS状态
 uint8 GNSS_FIX_NONE=0

@@ -4,7 +4,7 @@
 测试: 航点插值、方位角计算、围栏判定、可行性检查
 """
 import sys, pytest, math
-sys.path.insert(0, 'usv_planning')
+sys.path.insert(0, 'src/usv_planning')
 from usv_planning.global_planner_node import GlobalPlannerNode
 
 
@@ -25,7 +25,8 @@ class TestBearingAndDistance:
 
     def test_haversine_one_degree(self):
         """1° 纬度差 ≈ 111km"""
-        d = GlobalPlannerNode._haversine(0.0, 0.0, 1.0, 0.0)
+        import math
+        d = GlobalPlannerNode._haversine(0.0, 0.0, math.radians(1.0), 0.0)
         assert 110000 < d < 112000, f'1° lat should be ~111km, got {d/1000:.1f}km'
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """安全监控节点 单元测试"""
 import sys, pytest
-sys.path.insert(0, 'usv_planning')
+sys.path.insert(0, 'src/usv_planning')
 from usv_planning.safety_monitor_node import SafetyMonitorNode
 
 
