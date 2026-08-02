@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <world name="usv_open_water">
+    <physics type="ode" name="default_physics">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Ambient light for visibility -->
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <!-- Ground plane as water surface -->
+    <model name="water_plane">
+      <static>true</static>
+      <link name="water_link">
+        <visual name="water_vis">
+          <geometry><plane><size>8000 8000</size></plane></geometry>
+          <material>
+            <ambient>0.0 0.1 0.3 0.6</ambient>
+            <diffuse>0.0 0.2 0.5 0.6</diffuse>
+          </material>
+        </visual>
+        <collision name="water_col">
+          <geometry><plane><size>8000 8000</size></plane></geometry>
+          <surface>
+            <friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction>
+          </surface>
+        </collision>
+      </link>
+    </model>
+
+    <!-- Navigation buoy: North -->
+    <model name="buoy_north">
+      <static>true</static>
+      <pose>0 300 0 0 0 0</pose>
+      <link name="link">
+        <visual name="vis">
+          <geometry><sphere><radius>3</radius></sphere></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Navigation buoy: South -->
+    <model name="buoy_south">
+      <static>true</static>
+      <pose>0 -300 0 0 0 0</pose>
+      <link name="link">
+        <visual name="vis">
+          <geometry><sphere><radius>3</radius></sphere></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Green</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Target vessel (moving container ship) -->
+    <model name="target_vessel">
+      <pose>0 200 0 0 0 3.14159</pose>
+      <link name="hull">
+        <inertial>
+          <mass>8000000</mass>
+          <inertia><ixx>1.5e7</ixx><iyy>5e8</iyy><izz>5e8</izz></inertia>
+        </inertial>
+        <visual name="vis">
+          <geometry><box><size>100 16 12</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/DarkGrey</name></script></material>
+        </visual>
+        <collision name="col">
+          <geometry><box><size>100 16 12</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- USV H-7 (simplified test model) -->
+    <model name="h7_usv">
+      <pose>0 -50 0 0 0 0</pose>
+      <link name="base_link">
+        <inertial>
+          <mass>2000</mass>
+          <inertia><ixx>800</ixx><iyy>4500</iyy><izz>5000</izz></inertia>
+        </inertial>
+        <visual name="vis">
+          <pose>0 0 0.5 0 0 0</pose>
+          <geometry><box><size>7 2.4 1.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Blue</name></script></material>
+        </visual>
+        <collision name="col">
+          <pose>0 0 0.5 0 0 0</pose>
+          <geometry><box><size>7 2.4 1.0</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+
+  </world>
+</sdf>

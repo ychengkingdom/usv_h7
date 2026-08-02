@@ -212,12 +212,12 @@ class UnconstrainedMPC:
         # R̄: 块对角控制权重
         R_bar = block_diag(*([self.R] * N))
 
-        # Hessian: H = Γ^T Q̄ Γ + R̄
+        # H = Γ^T Q̄ Γ + R̄  (Hessian, symmetric)
         self.H = Gamma.T @ Q_bar @ Gamma + R_bar
 
-        # 反馈增益: F = Φ^T Q̄ Γ
-        # (用于 x_0 相关项: gradient = F @ x_0)
-        self.F = Phi.T @ Q_bar @ Gamma
+        # F = Γ^T Q̄ Φ  (cost gradient: d(x0^T F^T U)/dU = F x0)
+        # F has shape (N*nu × nx)
+        self.F = Gamma.T @ Q_bar @ Phi
 
         # 确保 H 对称正定（添加小正则化）
         self.H = 0.5 * (self.H + self.H.T)
@@ -227,17 +227,12 @@ class UnconstrainedMPC:
 
     def solve(self, x0: np.ndarray) -> np.ndarray:
         """
-        求解无约束 MPC 问题
-
-        U* = -H^{-1} F^T x_0
+        U* = -H^{-1} F x0
 
         Returns:
-            U_opt: (N*nu,) 最优控制序列 [u_0, u_1, ..., u_{N-1}]
+            U_opt: (N*nu,) 最优控制序列 [u_0, ..., u_{N-1}]
         """
-        # H U = -F^T x0 → U = -H^{-1} F^T x0
-        U_opt = -np.linalg.solve(self.H, self.F.T @ x0)
-
-        return U_opt
+        return -np.linalg.solve(self.H, self.F @ x0)
 
     def solve_first(self, x0: np.ndarray) -> float:
         """求解并只返回第一个控制量 (滚动时域)"""
@@ -259,10 +254,9 @@ class MPCTableGains:
     """
 
     def __init__(self, mpc: UnconstrainedMPC):
-        # K_full = -H^{-1} F^T,  shape (N*nu) × nx
-        K_full = -np.linalg.solve(mpc.H, mpc.F.T)
-        # 只取第一个控制量的增益: shape nu × nx
-        self.K_mpc = K_full[:mpc.nu, :]
+        # K_full = -H^{-1} F,  shape (N*nu) × nx
+        K_full = -np.linalg.solve(mpc.H, mpc.F)
+        self.K_mpc = K_full[:mpc.nu, :]  # first control gain: nu × nx
 
     def compute(self, x0: np.ndarray) -> float:
         """u_0 = K_mpc · x_0"""
