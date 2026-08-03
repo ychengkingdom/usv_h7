@@ -54,6 +54,12 @@ htmlcov/
 *.gcov
 test_results/
 
+# Demo outputs (large binary files)
+*.mp4
+*.avi
+*.mov
+demo_output/
+
 # Misc
 *.bak
 *.tmp
